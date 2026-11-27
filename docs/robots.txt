@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+# Set site_url in config.json and rebuild to publish a sitemap URL.

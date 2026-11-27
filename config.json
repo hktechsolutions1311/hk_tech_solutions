@@ -1,0 +1,12 @@
+{
+  "site_url": "",
+  "email": "",
+  "whatsapp_number": "",
+  "phone_display": "",
+  "formspree_endpoint": "",
+  "social_links": {"LinkedIn": "", "Instagram": "", "Facebook": ""},
+  "google_analytics_id": "",
+  "google_fonts": true,
+  "search_console_verification": "",
+  "custom_domain": ""
+}
