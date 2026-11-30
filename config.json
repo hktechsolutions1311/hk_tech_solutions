@@ -1,9 +1,9 @@
 {
-  "site_url": "",
-  "email": "",
-  "whatsapp_number": "",
+  "site_url": "https://hktechsolutions1311.github.io/hk_tech_solutions_website/",
+  "email": "hktechsolutions1311@gmail.com",
+  "whatsapp_number": "9597795962",
   "phone_display": "",
-  "formspree_endpoint": "",
+  "formspree_endpoint": "https://formspree.io/f/xbgovlqp",
   "social_links": {"LinkedIn": "", "Instagram": "", "Facebook": ""},
   "google_analytics_id": "",
   "google_fonts": true,
