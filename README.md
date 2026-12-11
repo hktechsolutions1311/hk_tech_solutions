@@ -1,71 +1,101 @@
 # HK Tech Solutions
 
-A static, responsive, SEO-focused agency website. The generated `docs/` folder contains 19 content pages plus a custom 404. No Node.js, npm, PHP or database is needed. Bootstrap 5.3.6 CSS is vendored; custom CSS, native JavaScript, original inline stroke icons and SVG illustrations are local. Google Fonts (Manrope and DM Sans) are optional remote resources, with system font fallbacks.
+A responsive SEO and digital marketing website with two main pages, Home and Contact, plus a privacy notice and custom 404. The homepage covers services and the company’s approach. Former About, Services, Industries, and Our Process URLs lead to the corresponding homepage section. Custom CSS and vanilla JavaScript handle layout and interactions. The site uses locally hosted Google Fonts, line icons, and optimized WebP artwork. Node builds the HTML from shared templates so navigation, metadata, and contact details stay in sync.
 
-## Brand palette
+## Project structure
 
-Ink black (`#111110`), warm ivory (`#F7F3E8`) and electric teal (`#00D9C0`). Ink and ivory are the primary surfaces and text colors; neutral tonal variations are blends of those two. Teal is reserved for small indicators, chart details and focus/hover accents. All original blue/cyan brand styling has been replaced.
-
-## Quick start (Windows, macOS or Linux)
-
-1. Extract the ZIP. Open a terminal in the folder containing this README.
-2. Install Python 3.10+ if it is not already installed (Windows: https://www.python.org/downloads/; choose Add Python to PATH).
-3. Run `python -m http.server 8000 --directory docs` (Windows may use `py -m http.server 8000 --directory docs`).
-4. Open http://localhost:8000/ in your browser. Stop the server with Ctrl+C.
-
-The HTML is already built; no dependencies need installing. Use a local HTTP server instead of double-clicking individual HTML files, because directory-style links rely on `index.html` resolution. For direct browser access from disk, opening the homepage is possible, but some navigation may not resolve correctly.
-
-## Structure and editing
-
-- `docs/`: publishable HTML, assets, sitemap, robots and 404. Do not hand-edit generated HTML if you plan to rebuild.
-- `scripts/build.py`: shared page templates, logo/navigation/footer, forms, metadata, schema, page generation.
-- `scripts/content.py`: all 12 service descriptions, 10 industries, FAQs and five-step process.
-- `docs/assets/css/site.css`: color tokens, layout, typography, responsive styles and motion.
-- `docs/assets/js/site.js`: menu, scroll interactions, form AJAX, optional analytics consent.
-- `docs/assets/images/`: original mark, dashboard illustration and social card.
-- `config.json`: business and publishing settings. This is public configuration, never store secrets or private API keys here.
-- `scripts/check.py`: standard-library static checker.
-- `guides/`: deployment, SEO, testing and content replacement guidance.
-
-After changing settings or content:
-
-```sh
-python scripts/build.py
-python scripts/check.py
+```text
+content/              Page templates, service and industry copy, icons
+assets/               CSS, JavaScript, local fonts, artwork, and licenses
+scripts/              Static and Sites builds, local preview, and checks
+worker/               Sites enquiry handler and page routing
+drizzle/              Sites database migration
+.github/workflows/    GitHub Pages deployment workflow
+site.config.json      Contact, domain, and optional analytics settings
+dist/pages/           Generated static website for GitHub Pages
+dist/server/          Generated Worker for ChatGPT Sites
 ```
 
-## Configure before publishing
+## Install and preview locally
 
-| Field | Enter |
+Install Node.js 24 LTS and Git. The project has no npm dependencies to install.
+
+```bash
+npm run dev
+```
+
+Open http://localhost:4173/. The preview runs the Sites enquiry handler against a local, in-memory SQLite database. Use invented test details such as `qa@example.com`. Local submissions disappear when you restart the server. Set a different port with `npm run dev -- --port 4174`.
+
+```bash
+npm run build
+npm run check
+```
+
+The first command writes deployable static HTML to `dist/pages/`. To preview that version, serve it with `python -m http.server 8080 --directory dist/pages` and open http://localhost:8080/. Serve the static build over HTTP to test navigation. Directly opening a generated file can give different results for directory URLs and the 404.
+
+## Deploy on GitHub Pages
+
+1. Extract all files, including the hidden `.github/` folder, into your repository checkout. Use a public repository on GitHub Free. For an existing website, commit a backup of its current source before replacing the entry point and selecting the new publishing workflow.
+2. For a new repository, create it on GitHub. From the extracted project root, initialize Git and connect the repository.
+   
+   ```bash
+   git init -b main
+   git add .
+   git commit -m "Build HK Tech Solutions website"
+   git remote add origin https://github.com/YOUR-ACCOUNT/YOUR-REPOSITORY.git
+   git push -u origin main
+   ```
+
+3. Open **Settings → Pages**. Under **Build and deployment**, select **GitHub Actions** as the source. The workflow uses the Pages URL to generate canonical tags, social image URLs, the sitemap, and links from deep 404 pages.
+4. Open **Actions → Deploy HK Tech Solutions to Pages → Run workflow**, select `main`, and run it. Future pushes to `main` trigger a new deployment. Open the URL shown under **Settings → Pages** once the run succeeds.
+5. Open a nested route such as `/YOUR-REPOSITORY/contact/` directly and refresh it. Open a missing nested URL and check that its custom 404 links return to the correct homepage. If an update is missing, check the latest successful workflow commit and the URL in the Pages settings.
+
+An alternative manual build is `SITE_URL=https://YOUR-ACCOUNT.github.io/YOUR-REPOSITORY/ npm run build`. If using branch-based publishing, copy **the contents** of `dist/pages/` to the selected publishing root, including `.nojekyll`. Choose only one publishing method. GitHub may ignore a deploy-branch workflow triggered with its own automatic token, so use the included Pages Actions workflow for regular updates.
+
+See [GitHub Pages publishing sources](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+
+## Enable enquiries and contact links
+
+| Item | Where to update |
 | --- | --- |
-| `site_url` | Full HTTPS publishing URL, including repository path for GitHub Pages, trailing slash optional. |
-| `email` | Real public business email. |
-| `whatsapp_number` | International phone digits without +, spaces or punctuation. |
-| `phone_display` | Public telephone for organization schema, if applicable. |
-| `formspree_endpoint` | Actual HTTPS Formspree endpoint, obtained from your Formspree project. |
-| `social_links` | Actual HTTPS profile URLs; leave unconfigured values blank. |
-| `google_analytics_id` | Optional GA4 ID (`G-...`); blank means analytics is off. |
-| `google_fonts` | `true` loads Google Fonts remotely; `false` uses system fonts only. |
-| `search_console_verification` | Optional HTML-tag verification token (not the full tag). |
-| `custom_domain` | Optional hostname only (e.g. `www.example.com`); match `site_url`. |
+| GitHub Pages form | Create a Formspree form under the business account and verify its notification email. Set repository Actions variable `CONTACT_FORM_URL` or `formEndpoint` in `site.config.json` to the provider’s public submission URL. Test a submission on the deployed version and confirm receipt in the inbox or dashboard. |
+| Sites form | Submissions are written to the private Sites database. Ask ChatGPT Sites in a conversation with this Site to read the `enquiries` table from its `DB` binding. Rows include the email, service, time, and enquiry reference. Sites does not send email alerts in this implementation. |
+| Email, WhatsApp, LinkedIn, Instagram | Fill `email`, `whatsapp`, `linkedin`, and `instagram`. Use the business WhatsApp number with country code, digits only, and full HTTPS social profile URLs. Contact links appear when their settings are filled in. |
+| Service content | Edit `content/catalog.mjs`. Keep existing route and section links stable if published. |
+| Search Console | Set `searchConsoleVerification` to the verification meta tag’s content value or use DNS verification for your domain. |
+| Analytics | Set `googleAnalyticsId` to a GA4 measurement ID to enable the optional consent prompt. Verify that analytics runs only after consent. Leave blank to disable analytics. |
 
-Blank contact settings intentionally display marked placeholders. The preview form is disabled and never claims a submission succeeded. Canonical URLs, Open Graph absolute image URLs and populated sitemap entries are generated only when `site_url` is supplied. Remove sample testimonials or replace with consented, verified feedback. Review the privacy notice with the business owner, including retention and applicable privacy law. Confirm the free audit scope and all offered services.
+The GitHub Pages contact form displays its setup status until a real provider endpoint is configured. When configured, it posts to the provider and only confirms success after the provider accepts the submission. The standard HTML POST also works with JavaScript disabled. The source bundle contains no provider secrets or contact data. Verify Formspree’s service limits and keep receipt settings current. There is no newsletter signup. Review the privacy page against your actual handling, retention, and deletion practices before public launch.
 
-### Activate the real contact form
+See [Formspree’s HTML form setup](https://help.formspree.io/hc/en-us/articles/1500003302182-Setting-up-a-Formspree-form).
 
-1. Create an account at https://formspree.io/ and create a form with your real receiving email. Confirm any verification requirements and review current plan quotas and privacy terms.
-2. Copy the endpoint in the format `https://formspree.io/f/your-real-form-id` into `config.json` (the example is not usable).
-3. Rebuild and redeploy. The form becomes enabled with required field checks and a honeypot. It POSTs data to Formspree, using AJAX when JavaScript is available; native HTML POST remains as a fallback.
-4. Send a real test enquiry on your deployed site. Confirm the request and email arrive, test error handling, and configure spam protection/domain restrictions in Formspree as available. AJAX success is based on an HTTP success response, not a fabricated status; delivery to the inbox must still be verified.
+## Use a custom domain and enable HTTPS
 
-Do not solicit sensitive information, payment details or credentials. No newsletter is included because no mailing-list service was provided.
+1. Verify the domain in your GitHub account’s Pages settings. In the repository’s **Settings → Pages → Custom domain**, enter your intended public host.
+2. At your DNS provider, point a custom subdomain such as `www` to `YOUR-ACCOUNT.github.io` with a CNAME record. For an apex domain, follow the values in GitHub’s official guide for A/AAAA, ALIAS, or ANAME. Use the host only in DNS targets and remove conflicting records for the selected host.
+3. Wait for GitHub’s DNS check and certificate issuance. Enable **Enforce HTTPS** and confirm the HTTP address redirects to HTTPS.
+4. Run the workflow again. Leave `publicUrl` blank to use the GitHub Pages URL automatically. If you set it explicitly, use your verified HTTPS base URL. Check that canonicals and sitemap use the new hostname, without the repository subpath on a dedicated custom domain.
+5. Verify your Search Console property and submit `sitemap.xml` using its full deployed URL. On a shared `github.io` hostname, crawlers read `robots.txt` only from the hostname root. A project-level `/repository/robots.txt` is available but does not control that shared hostname. A custom domain or user site gives this site a root-level robots file.
 
-## Hosting
+See [GitHub’s domain guide](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site) and [HTTPS guide](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https).
 
-See [deployment guide](guides/DEPLOYMENT.md). This project is technically compatible with GitHub Pages including repository subpaths. **Important:** GitHub Pages has restrictions on commercial hosting and promotional use. Because this agency site is explicitly designed for customer acquisition, verify eligibility with GitHub before using it as a production business website. Use a static host whose terms allow commercial websites if necessary. The same `docs/` output works without a framework or paid server.
+## SEO and release checklist
 
-## Quality and launch
+- [ ] Confirm the public base URL, direct routes, and a genuine HTTPS 404 status on a missing URL.
+- [ ] Set the Formspree endpoint and verify a real enquiry reaches the intended inbox.
+- [ ] Verify any configured contact and social links.
+- [ ] Check the generated HTML for unique titles, descriptions, canonical URLs, Open Graph, and X card metadata.
+- [ ] Validate Schema.org organization, page, and service data. Keep structured data aligned with visible content.
+- [ ] Load `sitemap.xml` and ensure it contains the intended public URLs. Inspect `robots.txt` at the hostname root where you control it. Submit the sitemap and inspect representative URLs in Search Console.
+- [ ] Verify local fonts, responsive image variants, meaningful alternative text, and the lazy-loaded SEO approach image.
+- [ ] Test at approximately 360, 390, 768, 1024, and 1440 CSS pixels in recent Chrome, Safari, and Firefox. Check that the sticky navigation, links, and forms are easy to use at narrow widths and when zoomed.
+- [ ] Use a keyboard to test skip-to-content, menu open and Escape, FAQ toggles, form fields, error and success focus, and back to top. Check labels and heading order with a screen reader and verify visible focus.
+- [ ] Try required, blank, and invalid fields. Test the audit and service CTA preselection, provider errors, and the no-JavaScript submission path.
+- [ ] Run Lighthouse on the deployed homepage and contact page. Check Performance, Accessibility, Best Practices, and SEO and record the actual scores. Check real-user Core Web Vitals once data is available.
+- [ ] If analytics is enabled, verify accept and decline, reload persistence, and revoking consent before launch.
 
-See [SEO checklist](guides/SEO-CHECKLIST.md), [testing checklist](guides/TESTING.md), and [placeholder guide](guides/CONTENT.md). No Lighthouse scores, actual client results, live deployment or email delivery are claimed. Local testing limitations are recorded in `guides/TEST-RESULTS.md`.
+## Sites build
 
-Third-party software: Bootstrap 5.3.6 CSS is included with its MIT license notice. Original logo and dashboard are draft brand assets, not registered marks. Google Fonts are linked remotely, not bundled. See `THIRD-PARTY-NOTICES.md`.
+The Sites version runs the same HTML and assets from a lightweight Worker and stores submissions in D1. `npm run build:sites` bundles the assets and handler into `dist/server/index.js`. The private preview is set to noindex. Sites owns its publishing identity and the production database. The portable GitHub ZIP excludes the Site-specific hosting manifest, which belongs to the Sites project. Keep applied SQL migrations as-is and add new migration files if the schema changes.
+
+Artwork is original generated illustration for this site. Fraunces and DM Sans are available under the SIL Open Font License. The icon set is based on Lucide. License files are included in `assets/`.
